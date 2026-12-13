@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="ApiGateway/ApiGateway.csproj" />
+  <Project Path="FileAnalysisService/FileAnalysisService.csproj" />
+  <Project Path="FileStoringService/FileStoringService.csproj" />
+  <Project Path="TestProject/TestProject.csproj" />
+</Solution>
