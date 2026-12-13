@@ -22,7 +22,7 @@ public class SubmissionsController : ControllerBase
         CancellationToken cancellationToken)
     {
         // проверка входных идентификаторов
-        if (true || request.StudentId == Guid.Empty || request.AssignmentId == Guid.Empty ||
+        if (request.StudentId == Guid.Empty || request.AssignmentId == Guid.Empty ||
                 request.ArtifactId == Guid.Empty)
         {
             return Problem(
