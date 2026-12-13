@@ -1,0 +1,53 @@
+services:
+  gateway:
+    build: ./ApiGateway
+    image: hsebuild-gateway
+    ports:
+      - "5000:8080"
+    environment:
+      ASPNETCORE_HTTP_PORTS: "8080"
+      FileStoringService__BaseUrl: "http://store:8080/"
+      FileAnalysisService__BaseUrl: "http://analysis:8080/"
+    depends_on:
+      - store
+      - analysis
+
+  store:
+    build: ./FileStoringService
+    image: hsebuild-store
+    environment:
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ArtifactStorage__Path: "/app/Storage"
+    volumes:
+      - artifacts:/app/Storage
+
+  analysis:
+    build: ./FileAnalysisService
+    image: hsebuild-analysis
+    environment:
+      ASPNETCORE_HTTP_PORTS: "8080"
+      FileStoringService__BaseUrl: "http://store:8080/"
+      ConnectionStrings__AnalysisDatabase: "Host=postgres;Port=5432;Database=hsebuild;Username=postgres;Password=postgres"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      store:
+        condition: service_started
+
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: hsebuild
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d hsebuild"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  artifacts:
+  pgdata:
