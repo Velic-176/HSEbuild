@@ -59,16 +59,8 @@ app.UseSwaggerUI(options =>
     options.SwaggerEndpoint("/swagger/v1/swagger.json", "ВышBuild API v1");
 });
 
-app.UseHttpsRedirection();
-
 app.UseAuthorization();
 
 app.MapControllers();
-
-app.MapGet("/", () => Results.Ok(new
-{
-    service = "ApiGateway",
-    status = "Running"
-}));
 
 app.Run();

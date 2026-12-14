@@ -22,7 +22,12 @@ public class ArtifactsController : ControllerBase
         CancellationToken cancellationToken)
     {
         if (file == null || file.Length == 0)
-            return BadRequest("Empty or missing file");
+        {
+            return Problem(
+                statusCode: StatusCodes.Status400BadRequest,
+                title: "Invalid file",
+                detail: "File must not be empty");
+        }
 
         if (file.Length > MaxArchiveSize)
         {
@@ -58,7 +63,11 @@ public class ArtifactsController : ControllerBase
             artifactId, cancellationToken);
 
         if (result == null)
-            return NotFound("Artifact not found");
+        {
+            return Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                title: "Artifact not found");
+        }
 
         var (artifact, content) = result.Value;
 
@@ -77,7 +86,11 @@ public class ArtifactsController : ControllerBase
             artifactId, cancellationToken);
 
         if (!deleted)
-            return NotFound("Artifact not found");
+        {
+            return Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                title: "Artifact not found");
+        }
 
         return NoContent();
     }
